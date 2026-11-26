@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Minha Biblioteca</title>
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f1ea;
+            color: #333;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5c3a21;
+        }
+
+        .caixa {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #5c3a21;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #422816;
+        }
+
+        .livro {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+
+        .livro:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📚 Biblioteca Digital</h1>
+
+
+<div class="caixa">
+    <h3>Adicionar Novo Livro</h3>
+    <input type="text" id="titulo" placeholder="Título do livro">
+    <input type="text" id="autor" placeholder="Nome do autor">
+    <button onclick="cadastrarLivro()">Cadastrar Livro</button>
+</div>
+
+
+<div class="caixa">
+    <h3>Livros Cadastrados</h3>
+    <div id="lista-livros">Carregando...</div>
+</div>
+
+<script>
+
+    async function carregarLivros() {
+        const resposta = await fetch('/livros');
+        const livros = await resposta.json();
+
+        const lista = document.getElementById('lista-livros');
+        lista.innerHTML = '';
+
+        livros.forEach(livro => {
+            lista.innerHTML += `
+          <div class="livro">
+            <strong>${livro.titulo}</strong><br>
+            <small>Autor: ${livro.autor}</small>
+          </div>
+        `;
+        });
+    }
+
+    async function cadastrarLivro() {
+        const titulo = document.getElementById('titulo').value;
+        const autor = document.getElementById('autor').value;
+
+        if (!titulo || !autor) {
+            alert('Preencha o título e o autor!');
+            return;
+        }
+
+        await fetch('/livros', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Date.now(), titulo, autor })
+        });
+
+        document.getElementById('titulo').value = '';
+        document.getElementById('autor').value = '';
+        carregarLivros();
+    }
+
+
+    carregarLivros();
+</script>
+
+</body>
+</html>
